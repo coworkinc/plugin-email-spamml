@@ -18,7 +18,7 @@ export default definePlugin({
 			timeout: 5000,
 			handler: async ({ subject, from, replyTo, text, html, attachments }, ctx) => {
 				// Loaded on the first message, not when the server starts.
-				const { score } = await import("spamml");
+				const { score } = await import("./model/spam-model.js");
 				const result = score({ subject, text, html, fromAddr: from, replyTo, attachments });
 				await recordResult(ctx, result).catch((error) => ctx.log("Could not record the count", error));
 				const settings = await ctx.settings?.get();

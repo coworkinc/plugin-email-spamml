@@ -24,8 +24,7 @@
 		"repository": "coworkinc/plugin-email-spamml"
 	},
 	"dependencies": {
-		"@mailflare/plugin-sdk": "*",
-		"spamml": "github:coworkinc/spamml#v0.1.0"
+		"@mailflare/plugin-sdk": "*"
 	},
 	"license": "AGPL-3.0-only"
 }

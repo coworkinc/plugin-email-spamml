@@ -35,6 +35,14 @@ curl -X PUT -H "Authorization: Bearer $KEY" -d '{"mode":"score"}' https://your-m
 
 The counts are numbers per day (total, flagged, suspicious, unsure, ordinary, phishing), with nothing about any message. In observe mode this is the only record: use it to see how often the model would have acted before you turn scoring on. Mail arriving at the same moment can make a count slightly low.
 
+## The model
+
+`src/model` is a copy of a released [spamml](https://github.com/coworkinc/spamml) model (MIT, see its `LICENSE` and `NOTICE`), so the plugin needs nothing else installed. Do not edit it. To take a newer release:
+
+```bash
+node scripts/update-model.mjs v0.1.0
+```
+
 ## Size
 
 The model adds about 2.5 MB to the server bundle (844 KB compressed). Check your Cloudflare plan's Worker size limit.

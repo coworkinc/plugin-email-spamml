@@ -1,5 +1,5 @@
 import type { PluginContext } from "@mailflare/plugin-sdk";
-import type { SpamModelResult } from "spamml";
+import type { SpamModelResult } from "./model/spam-model.js";
 import { bandOf, type Band } from "./signals";
 
 export type DayCounts = Record<Band | "total" | "phishing", number>;

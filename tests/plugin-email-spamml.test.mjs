@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
-/* The plugin with a stand-in model; the real one is checked too when it is installed. */
+/* The plugin with a stand-in model, then with the real one. */
 
 const plugin = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(plugin, "../..");
@@ -23,7 +23,7 @@ async function load(name, entry, plugins = []) {
 const fakeModel = {
 	name: "fake-model",
 	setup(builder) {
-		builder.onResolve({ filter: /^spamml$/ }, () => ({ path: "spamml", namespace: "fake" }));
+		builder.onResolve({ filter: /spam-model\.js$/ }, () => ({ path: "spamml", namespace: "fake" }));
 		builder.onLoad({ filter: /.*/, namespace: "fake" }, () => ({ contents: "export const score = (email) => { globalThis.__seen = email; return globalThis.__result; };" }));
 	},
 };
@@ -58,7 +58,7 @@ test("the definition matches the manifest", () => {
 	assert.equal(definition.mailflare, meta.mailflare);
 	assert.deepEqual(definition.capabilities, meta.capabilities);
 	assert.deepEqual(definition.requires, Object.keys(meta.requires));
-	assert.match(manifest.dependencies.spamml, /^github:coworkinc\/spamml#v\d/);
+	assert.deepEqual(Object.keys(manifest.dependencies), ["@mailflare/plugin-sdk"]);
 });
 
 test("observe is the default: no score, and only numbers are kept", async () => {
@@ -111,8 +111,7 @@ test("core accepts the plugin's signals", { skip: !existsSync(core) && "this Mai
 	assert.deepEqual(signals.map((signal) => [signal.id, signal.score]), [["email-spamml:model_spam", 40]]);
 });
 
-const installed = await import("spamml").then(() => true, () => false);
-test("the installed model scores an obvious phish", { skip: !installed && "spamml is not installed" }, async () => {
+test("the included model scores an obvious phish", async () => {
 	const { default: real } = await load("real", entry);
 	const signals = await real.hooks["email:spamSignals"].handler({
 		...event,

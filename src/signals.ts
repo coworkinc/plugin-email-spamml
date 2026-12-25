@@ -1,5 +1,5 @@
 import type { PluginSpamSignal } from "@mailflare/plugin-sdk";
-import type { SpamModelResult } from "spamml";
+import type { SpamModelResult } from "./model/spam-model.js";
 
 export type Band = "flagged" | "suspicious" | "unsure" | "ordinary";
 
