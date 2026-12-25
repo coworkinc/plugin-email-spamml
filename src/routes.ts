@@ -3,7 +3,7 @@ import { readCounts } from "./counts";
 
 const MODES = ["observe", "score"];
 
-const overview = async (ctx: PluginContext) => Response.json({ mode: (await ctx.settings?.get())?.mode ?? "observe", days: await readCounts(ctx) });
+const overview = async (ctx: PluginContext) => Response.json({ mode: (await ctx.settings?.get())?.mode ?? "score", days: await readCounts(ctx) });
 
 /** `/api/plugins/email-spamml/settings`, primary admin only: the mode applies to every account. */
 export const routes: PluginRoute[] = [

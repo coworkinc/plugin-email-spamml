@@ -5,13 +5,13 @@ import { toSignals } from "./signals";
 
 export default definePlugin({
 	id: "email-spamml",
-	version: "0.1.0",
+	version: "0.2.0",
 	mailflare: ">=0.6.6",
 	name: "Spam model (SpamML)",
 	requires: ["app-email"],
 	capabilities: ["messages:content", "settings", "storage"],
-	// "observe" (the default) only counts; "score" also adds to the spam score.
-	settingsSchema: { mode: { type: "string", label: "Mode: observe or score", default: "observe" } },
+	// "score" (the default) adds to the spam score; "observe" only counts.
+	settingsSchema: { mode: { type: "string", label: "Mode: observe or score", default: "score" } },
 	routes,
 	hooks: {
 		"email:spamSignals": {
@@ -22,7 +22,7 @@ export default definePlugin({
 				const result = score({ subject, text, html, fromAddr: from, replyTo, attachments });
 				await recordResult(ctx, result).catch((error) => ctx.log("Could not record the count", error));
 				const settings = await ctx.settings?.get();
-				return settings?.mode === "score" ? toSignals(result) : [];
+				return settings?.mode === "observe" ? [] : toSignals(result);
 			},
 		},
 	},

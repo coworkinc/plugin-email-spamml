@@ -39,7 +39,7 @@ function context(mode) {
 	return {
 		records,
 		log: () => {},
-		settings: { get: async () => ({ mode: "observe", ...settings }), set: async (patch) => { settings = { ...settings, ...patch }; } },
+		settings: { get: async () => ({ mode: "score", ...settings }), set: async (patch) => { settings = { ...settings, ...patch }; } },
 		storage: {
 			get: async (_collection, id) => (records.has(id) ? { id, data: records.get(id) } : null),
 			put: async (_collection, id, data) => { records.set(id, structuredClone(data)); },
@@ -61,8 +61,8 @@ test("the definition matches the manifest", () => {
 	assert.deepEqual(Object.keys(manifest.dependencies), ["@mailflare/plugin-sdk"]);
 });
 
-test("observe is the default: no score, and only numbers are kept", async () => {
-	const ctx = context();
+test("observe mode: no score, and only numbers are kept", async () => {
+	const ctx = context("observe");
 	for (const probability of [0.999, 0.7, 0.3, 0.001]) {
 		globalThis.__result = result(probability);
 		assert.deepEqual(await handle(ctx), []);
@@ -72,14 +72,14 @@ test("observe is the default: no score, and only numbers are kept", async () => 
 	assert.equal(globalThis.__seen.fromAddr, "a@b.example");
 });
 
-test("score mode gives the agreed points", async () => {
-	const ctx = context("score");
+test("score is the default and gives the agreed points", async () => {
+	const ctx = context();
 	const points = async (probability, extra) => {
 		globalThis.__result = result(probability, extra);
 		return (await handle(ctx)).map((signal) => [signal.id, signal.score]);
 	};
-	assert.deepEqual(await points(0.999), [["model_spam", 40]]);
-	assert.deepEqual(await points(0.5), [["model_suspicious", 25]]);
+	assert.deepEqual(await points(0.999), [["model_spam", 90]]);
+	assert.deepEqual(await points(0.5), [["model_suspicious", 45]]);
 	assert.deepEqual(await points(0.499), []);
 	assert.deepEqual(await points(0.021), []);
 	assert.deepEqual(await points(0.02), [["model_ham", -8]]);
@@ -89,7 +89,7 @@ test("a count that cannot be saved does not stop the score", async () => {
 	const ctx = context("score");
 	ctx.storage.put = async () => { throw new Error("database away"); };
 	globalThis.__result = result(0.999);
-	assert.equal((await handle(ctx))[0].score, 40);
+	assert.equal((await handle(ctx))[0].score, 90);
 });
 
 test("the primary admin can read the counts and change the mode", async () => {
@@ -108,7 +108,7 @@ test("core accepts the plugin's signals", { skip: !existsSync(core) && "this Mai
 	const { runSpamSignalHook } = await load("core", core);
 	globalThis.__result = result(0.999);
 	const signals = await runSpamSignalHook([definition], event, () => context("score"), (_id, error) => assert.fail(error));
-	assert.deepEqual(signals.map((signal) => [signal.id, signal.score]), [["email-spamml:model_spam", 40]]);
+	assert.deepEqual(signals.map((signal) => [signal.id, signal.score]), [["email-spamml:model_spam", 90]]);
 });
 
 test("the included model scores an obvious phish", async () => {
@@ -121,5 +121,5 @@ test("the included model scores an obvious phish", async () => {
 		html: '<p>Dear customer,</p><p>Verify your password within 24 hours or your account will be closed.</p><p><a href="http://192.0.2.7/paypal/login">https://www.paypal.com/verify</a></p>',
 		attachments: [],
 	}, context("score"));
-	assert.equal(signals[0]?.score, 40);
+	assert.equal(signals[0]?.score, 90);
 });

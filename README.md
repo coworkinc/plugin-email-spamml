@@ -5,24 +5,24 @@ A [Mailflare](https://github.com/coworkinc/mailflare) plugin that lets [spamml](
 List it in Mailflare's `mailflare.config.json`; the build downloads it:
 
 ```json
-{ "plugins": { "email-spamml": "0.1.0" } }
+{ "plugins": { "email-spamml": "0.2.0" } }
 ```
 
 It needs a Mailflare with plugin SDK 1.1.0 or newer (the `email:spamSignals` hook).
 
 ## Modes
 
-- **observe** (default): mail is scored and counted. The spam score does not change.
-- **score**: the model also adds to the spam score.
+- **score** (default): the model adds to the spam score.
+- **observe**: mail is scored and counted. The spam score does not change.
 
 | Model says | Points |
 | --- | --- |
-| Flagged | +40 |
-| Probability 0.5 or more | +25 |
+| Flagged | +90 |
+| Probability 0.5 or more | +45 |
 | Probability 0.02 or less | -8 |
 | Anything else | 0 |
 
-It never rejects or deletes mail. On its own, +40 is below the point where mail moves to Spam.
+A flagged message goes to Spam on its own. It never rejects or deletes mail.
 
 ## See the counts and change the mode
 
@@ -30,10 +30,10 @@ There is no settings screen yet. As the primary admin, or with an API key with t
 
 ```bash
 curl -H "Authorization: Bearer $KEY" https://your-mailflare/api/plugins/email-spamml/settings
-curl -X PUT -H "Authorization: Bearer $KEY" -d '{"mode":"score"}' https://your-mailflare/api/plugins/email-spamml/settings
+curl -X PUT -H "Authorization: Bearer $KEY" -d '{"mode":"observe"}' https://your-mailflare/api/plugins/email-spamml/settings
 ```
 
-The counts are numbers per day (total, flagged, suspicious, unsure, ordinary, phishing), with nothing about any message. In observe mode this is the only record: use it to see how often the model would have acted before you turn scoring on. Mail arriving at the same moment can make a count slightly low.
+The counts are numbers per day (total, flagged, suspicious, unsure, ordinary, phishing), with nothing about any message. In observe mode this is the only record of how often the model would have acted. Mail arriving at the same moment can make a count slightly low.
 
 ## The model
 
