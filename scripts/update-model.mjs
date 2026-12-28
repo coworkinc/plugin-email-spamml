@@ -13,7 +13,7 @@ const source = mkdtempSync(join(tmpdir(), "spamml-"));
 try {
 	execFileSync("git", ["clone", "--quiet", "--depth", "1", "--branch", tag, "https://github.com/coworkinc/spamml.git", source], { stdio: "inherit" });
 	mkdirSync(target, { recursive: true });
-	for (const file of ["dist/spam-model.js", "dist/spam-model.d.ts", "LICENSE", "NOTICE"]) copyFileSync(join(source, file), join(target, file.replace("dist/", "")));
+	for (const file of ["dist/spam-model.js", "dist/spam-model.d.ts", "LICENSE", "LICENSE-APACHE-2.0", "NOTICE"]) copyFileSync(join(source, file), join(target, file.replace("dist/", "")));
 	writeFileSync(join(target, "VERSION"), `${tag}\n`);
 } finally {
 	rmSync(source, { recursive: true, force: true });
